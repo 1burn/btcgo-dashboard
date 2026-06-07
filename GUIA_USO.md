@@ -1,164 +1,211 @@
 # Guia Completo de Uso do BTCGO 🚀
-Bem-vindo ao guia oficial do **BTCGO**! Este documento explica detalhadamente o funcionamento de cada módulo, a melhor forma de iniciar e configurar a aplicação e estratégias para tornar sua busca por chaves privadas do Puzzle do Bitcoin o mais eficiente possível.
+
+Bem-vindo ao guia oficial do **BTCGO**! Este documento explica detalhadamente o funcionamento de cada módulo, a melhor forma de iniciar e configurar a aplicação (seja em sua máquina local ou em uma VPS remota), a calibração de performance e como gerenciar o ciclo de vida da aplicação.
 
 ---
 
 ## 📋 Sumário
-1. [Como Iniciar o Programa](#1-como-iniciar-o-programa)
-2. [O que é o Puzzle do Bitcoin e os Ranges](#2-o-que-é-o-puzzle-do-bitcoin-e-os-ranges)
-3. [Diferenças entre os Modos de Busca](#3-diferenças-entre-os-modos-de-busca)
-4. [Busca com CPU vs. Aceleração GPU (CUDA)](#4-busca-com-cpu-vs-aceleração-gpu-cuda)
-5. [Calibrando Configurações de GPU (Placas Fortes vs. Fracas)](#5-calibrando-configurações-de-gpu-placas-fortes-vs-fracas)
-6. [Ferramentas BIP39 (Suite Offline)](#6-ferramentas-bip39-suite-offline)
-7. [Dicas Práticas para Máxima Efetividade](#7-dicas-práticas-para-máxima-efetividade)
+1. [Configuração em Localhost (Computador Pessoal)](#1-configuração-em-localhost-computador-pessoal)
+2. [Configuração em VPS (Servidor em Nuvem)](#2-configuração-em-vps-servidor-em-nuvem)
+3. [Atualização da Aplicação (Git Pull e Recompilação)](#3-atualização-da-aplicação-git-pull-e-recompilação)
+4. [Diferenças entre os Modos de Busca](#4-diferenças-entre-os-modos-de-busca)
+5. [Busca com CPU vs. Aceleração GPU (CUDA)](#5-busca-com-cpu-vs-aceleração-gpu-cuda)
+6. [Calibrando Configurações de GPU](#6-calibrando-configurações-de-gpu)
+7. [Ferramentas BIP39 (Suite Offline)](#7-ferramentas-bip39-suite-offline)
+8. [Resolução de Problemas Comuns](#8-resolução-de-problemas-comuns)
 
 ---
 
-## 1. Como Iniciar o Programa
+## 1. Configuração em Localhost (Computador Pessoal)
 
-O **BTCGO** pode ser executado de duas formas principais: o **Painel Web (Dashboard)** interativo e moderno, ou pelo **Console de Linha de Comando (CLI)** clássico.
+Seja no Windows, Linux ou macOS, a execução local é a mais comum se você estiver usando poder de GPU local (CUDA).
 
-### Modo Web (Dashboard Integrado - Recomendado)
-Por padrão, ao executar o programa, ele iniciará o servidor web interno e abrirá o painel no seu navegador automaticamente.
-* **No Windows (Executável pronto):**
-  Dê dois cliques em `btcgo.exe` ou rode no terminal (PowerShell/CMD):
-  ```powershell
-  .\btcgo.exe
-  ```
-* **Acessando manualmente:** Se o navegador não abrir, acesse pelo endereço:
-  `http://localhost:8080`
-* **Porta customizada:** Se precisar rodar em outra porta (por exemplo, 9090):
-  ```powershell
-  .\btcgo.exe -port 9090
-  ```
+### Windows (Interface Simplificada)
+1. Certifique-se de ter o [Go instalado](https://go.dev/).
+2. Para compilar e abrir tudo automaticamente com 1 clique, execute o script:
+   `INICIAR_PAINEL.bat`
+3. O script cuidará do build em Go e abrirá o navegador no endereço padrão `http://localhost:8080`.
 
-### Modo CLI (Consola Tradicional)
-Se você prefere o modo texto direto no terminal, utilize a flag `-cli`:
-* **No Windows:**
-  ```powershell
-  .\btcgo.exe -cli
-  ```
-
----
-
-## 2. O que é o Puzzle do Bitcoin e os Ranges
-
-O **Puzzle do Bitcoin** é um desafio criado em 2015 composto por diversas transações de Bitcoin enviadas para carteiras com chaves privadas de tamanhos crescentes (de 1 bit até 160 bits). A cada número de puzzle correspondente (ex: Carteira 66, Carteira 77), o tamanho da chave privada em bits aumenta, tornando o espaço de chaves progressivamente maior.
-
-### Como escolher a carteira correta para buscar?
-No Painel Web, você verá uma lista de ranges numerados com cores que indicam o estado:
-* 🟢 **Verde (Unsolved - Não Resolvido):** Chave ainda não localizada pela comunidade. **Estes são os seus alvos!** Foque a sua busca neles (ex: Carteira 66, 77, 85, etc.).
-* ⚪ **Cinza (Solved - Resolvido):** A chave privada correspondente já foi encontrada pela comunidade e o saldo de Bitcoins já foi retirado. **Evite buscar nestes ranges**, pois você estará gastando energia à toa.
+### Linux / macOS / Windows (Terminal manual)
+1. Compile o backend em Go:
+   ```bash
+   go build -o btcgo ./cmd/main.go
+   ```
+2. Execute o executável gerado:
+   ```bash
+   ./btcgo
+   ```
+3. O servidor abrirá por padrão em `http://localhost:8080`. Se você quiser alterar a porta (ex: 9090):
+   ```bash
+   ./btcgo -port 9090
+   ```
 
 ---
 
-## 3. Diferenças entre os Modos de Busca
+## 2. Configuração em VPS (Servidor em Nuvem)
 
-Ao iniciar uma pesquisa (seja CPU ou GPU), você deve escolher uma estratégia de varredura:
+Rodar em uma VPS (como AWS, Google Cloud, DigitalOcean ou Contabo) permite deixar a busca por chaves rodando 24 horas por dia por CPU.
+
+### Passo 1: Instalar Dependências na VPS (Ex: Ubuntu / Debian)
+Acesse a VPS via SSH e instale os pacotes básicos necessários:
+```bash
+sudo apt update
+sudo apt install -y git golang nodejs npm screen ufw
+```
+
+### Passo 2: Clonar e Compilar a Aplicação
+```bash
+# Clone o seu repositório privado
+git clone https://github.com/1burn/btcgo-dashboard.git
+cd btcgo-dashboard
+
+# Instalar dependências e compilar a interface React
+cd web
+npm install
+npm run build
+cd ..
+
+# Baixar dependências Go e compilar o backend
+go mod tidy
+go build -o btcgo ./cmd/main.go
+```
+
+### Passo 3: Configurar o Firewall da VPS
+Para que você possa acessar o dashboard a partir do navegador no seu computador pessoal, você deve liberar a porta de rede utilizada (por padrão, **8080**):
+```bash
+# Liberar porta 8080 no firewall interno do Ubuntu
+sudo ufw allow 8080/tcp
+```
+> [!IMPORTANT]
+> Se sua VPS estiver hospedada na AWS (EC2), Google Cloud, Azure ou Oracle Cloud, você **também precisa liberar a porta 8080** no painel web da provedora, adicionando uma regra de entrada (Inbound Rule) para tráfego TCP na porta 8080 de qualquer IP (`0.0.0.0/0`).
+
+### Passo 4: Executar e Deixar Rodando em Background
+Se você fechar o terminal SSH após rodar `./btcgo`, a aplicação irá parar. Escolha uma das opções abaixo para mantê-la ativa:
+
+#### Opção A: Executar usando `nohup` (Mais simples)
+O comando `nohup` ignora o sinal de desligamento do terminal SSH.
+```bash
+# Iniciar em segundo plano redirecionando logs para btcgo.log
+nohup ./btcgo -port 8080 > btcgo.log 2>&1 &
+```
+* Para monitorar o funcionamento e ver o que está acontecendo:
+  ```bash
+  tail -f btcgo.log
+  ```
+
+#### Opção B: Executar usando `screen` (Recomendado para visualização interativa)
+Cria uma sessão de terminal virtual que pode ser acoplada e desacoplada.
+```bash
+# 1. Cria a tela
+screen -S btc-puzzle
+
+# 2. Roda o programa normalmente
+./btcgo -port 8080
+
+# 3. Para sair da tela e deixar rodando: Pressione Ctrl + A, depois solte e aperte D (Detach).
+# 4. Para voltar à tela quando acessar o SSH novamente:
+screen -r btc-puzzle
+```
+
+---
+
+## 3. Atualização da Aplicação (Git Pull e Recompilação)
+
+Quando novas correções ou funcionalidades forem adicionadas ao repositório no GitHub, faça o seguinte processo para atualizar a aplicação na VPS:
+
+```bash
+# 1. Acesse o diretório
+cd ~/btcgo-dashboard
+
+# 2. Derrube o processo antigo para liberar a porta 8080
+sudo fuser -k 8080/tcp
+pkill btcgo
+
+# 3. Puxe as atualizações do GitHub
+git pull
+
+# 4. Atualize e recompile o frontend React
+cd web
+npm install
+npm run build
+cd ..
+
+# 5. Recompile o backend Go
+go build -o btcgo ./cmd/main.go
+
+# 6. Inicie a aplicação novamente em segundo plano
+nohup ./btcgo -port 8080 > btcgo.log 2>&1 &
+```
+
+---
+
+## 4. Diferenças entre os Modos de Busca
+
+Ao configurar a busca no painel, você deve definir um modo estratégico:
 
 ### A. Modo Início (Do começo do range)
-* **Como funciona:** Começa exatamente na menor chave possível daquele range.
-* **Eficácia:** Baixa. Como quase todo mundo começa do início, o espaço inicial do range já foi extensamente testado. É recomendado apenas para testes rápidos.
+Varre o range do puzzle de forma sequencial linear, a partir do valor mínimo inicial absoluto daquela carteira. Recomendado para testes de desempenho ou depuração.
 
-### B. Modo Sequencial
-* **Como funciona:** Varre as chaves de forma contínua, uma a uma.
-* **Persistência de Progresso:** Ao interromper ou fechar o programa, a última chave testada é salva no arquivo [lastkeys.json](file:///c:/workspace/Procurar%20Bitcoin/btcgo-main/data/lastkeys.json). Quando você clicar em iniciar novamente, o programa **continua exatamente de onde parou**.
-* **Porcentagem Inicial:** Caso você queira começar a varredura a partir de um ponto específico do range (por exemplo, começar na metade do caminho), você pode preencher a **Porcentagem do Range (0 a 100%)** no formulário.
+### B. Modo Sequencial (Persistente)
+* Varre as chaves ch/s uma a uma.
+* **Salvamento Automático:** Toda vez que a busca para ou o servidor é interrompido, a última chave testada é gravada no arquivo `data/lastkeys.json`. Ao reiniciar a busca sequencial na mesma carteira, o sistema **continua exatamente do ponto onde parou**.
+* **Porcentagem de Início:** Permite programar para começar em um ponto específico do range (ex: iniciar a busca em `35.4%` do range).
 
-### C. Modo Aleatório (Random)
-* **Como funciona:** Sorteia pontos aleatórios dentro de todo o range selecionado e faz a varredura a partir desses pontos.
-* **Eficácia:** Altíssima para buscas descentralizadas de longo prazo. Evita que você pesquise a mesma área que outros usuários.
-* **Número de Registros Random:** Define o tamanho do lote de chaves que o programa gera e testa linearmente antes de sortear um novo ponto de partida aleatório. O valor padrão de **10.000** é ideal para manter um bom fluxo de aleatoriedade sem sobrecarregar a memória.
-* **Uso de Banco de Dados (BadgerDB):** Se ativado, o BTCGO salva as chaves e caminhos já visitados em um banco de dados local. Isso evita que o modo aleatório repita testes na mesma zona de chaves no futuro.
+### C. Modo Aleatório (Random + BadgerDB)
+* Sorteia chaves aleatórias em todo o range da carteira e testa lotes lineares.
+* **Evitar Repetição com Banco de Dados (BadgerDB):** Quando a opção **"Utilizar DB"** está ativa, o sistema grava as chaves já testadas localmente no banco de dados incorporado. Desta forma, o buscador evita revisitar caminhos já verificados anteriormente.
 
 ---
 
-## 4. Busca com CPU vs. Aceleração GPU (CUDA)
+## 5. Busca com CPU vs. Aceleração GPU (CUDA)
 
-O BTCGO permite buscar chaves utilizando a potência de cálculo do seu processador central (CPU) ou de sua placa de vídeo NVIDIA (GPU).
-
-| Recurso | Busca por CPU | Busca por GPU (CUDA) |
-| :--- | :--- | :--- |
-| **Hardware** | Qualquer processador | Placas de vídeo NVIDIA compatíveis |
-| **Velocidade** | Baixa/Média (milhares de chaves/seg) | Extrema (milhões ou bilhões de chaves/seg) |
-| **Consumo** | Alto uso de núcleos da máquina | Focado na placa de vídeo |
-| **Configuração** | Apenas selecionar a quantidade de Threads/CPUs | Requer o executável `cacachavecuda.exe` e calibração de blocos |
-
-### Como habilitar o Modo GPU
-1. O painel web verifica automaticamente a presença do executável `cacachavecuda.exe` na pasta raiz do projeto.
-2. Certifique-se de que o driver de sua placa de vídeo NVIDIA (CUDA) esteja atualizado.
-3. No painel, ative a chave **"Usar Aceleração por GPU (CUDA)"**.
+* **Busca por CPU:** Executa de forma nativa e paralela distribuindo workers entre os núcleos (threads) do seu processador. É ideal para VPS pequenas e servidores domésticos sem placa dedicada.
+* **Busca por GPU (CUDA):** Utiliza as placas de vídeo NVIDIA para computação paralela massiva. Consegue rodar milhões de chaves por segundo, porém exige a presença do utilitário `cacachavecuda.exe` na pasta raiz e drivers NVIDIA atualizados.
 
 ---
 
-## 5. Calibrando Configurações de GPU (Placas Fortes vs. Fracas)
+## 6. Calibrando Configurações de GPU
 
-No menu de **Configurações Avançadas de GPU**, você pode configurar três parâmetros fundamentais que determinam o desempenho e a estabilidade do buscador CUDA:
+Para evitar que seu computador trave ou fique sem resposta durante a aceleração gráfica por GPU, ajuste as configurações avançadas de CUDA:
 
-### Parâmetros CUDA explicados:
-1. **Blocks (Grid Size):** Número de blocos em que o cálculo será dividido na GPU. Valores maiores aumentam a performance, mas exigem mais hardware.
-2. **Block Size:** Número de threads de execução paralela por bloco.
-3. **Streams:** Quantidade de fluxos simultâneos de envio e recebimento de dados entre o processador e a placa de vídeo.
+* **Blocks (Grid Size):** Número de blocos em processamento na placa. Aumentar gera mais velocidade, porém consome mais memória de vídeo.
+* **Block Size (Threads):** Quantidade de threads por bloco. Recomendável usar múltiplos de 32 (ex: `128`, `256`, `512`).
+* **Streams:** Quantidade de transferências concorrentes de dados.
 
-### Configurações recomendadas:
-
-#### 💻 Para Placas de Vídeo Fracas ou de Notebook (ex: GTX 1050, 1650, MX series)
-* **Objetivo:** Evitar travamentos do Windows, telas piscando, queda na interface web ou fechamentos abruptos da aplicação.
-* **Configuração recomendada:**
-  * **Blocks:** `1024` ou `2048`
-  * **Block Size:** `128`
-  * **Streams:** `2` ou `4`
-
-#### 🎮 Para Placas de Vídeo Médias (ex: RTX 2060, 3050, 3060, 4050)
-* **Objetivo:** Bom equilíbrio entre velocidade e uso do computador para outras tarefas em segundo plano.
-* **Configuração recomendada:**
-  * **Blocks:** `4096`
-  * **Block Size:** `256`
-  * **Streams:** `8`
-
-#### 🚀 Para Placas de Vídeo Fortes / Topo de Linha (ex: RTX 3070, 3080, 4070, 4080, 4090)
-* **Objetivo:** Extrair a velocidade máxima absoluta de chaves calculadas por segundo.
-* **Configuração recomendada:**
-  * **Blocks:** `8192` ou `16384`
-  * **Block Size:** `256` ou `512`
-  * **Streams:** `16` ou `32`
-
-> [!WARNING]
-> Se você notar que o seu computador está travando ou a interface web perde a resposta, diminua os valores de **Blocks** e **Streams** nas configurações avançadas antes de reiniciar a busca.
+### Valores Recomendados:
+* **Placas de Notebook/Antigas (GTX 1050/1650):** Blocks: `1024` ou `2048` | Block Size: `128` | Streams: `2` ou `4`.
+* **Placas Médias (RTX 2060/3060/4050/4060):** Blocks: `4096` | Block Size: `256` | Streams: `8`.
+* **Placas High-End (RTX 3080/4070/4090):** Blocks: `8192` ou `16384` | Block Size: `256` ou `512` | Streams: `16` ou `32`.
 
 ---
 
-## 6. Ferramentas BIP39 (Suite Offline)
+## 7. Ferramentas BIP39 (Suite Offline)
 
-Na aba **BIP39 Tools**, você tem acesso a ferramentas de segurança de criptografia para trabalhar com frases semente (Mnemonics) de forma **100% offline e segura**, sem risco de vazamento de dados.
-
-### 🔑 Gerador de Mnemônicos
-* **O que faz:** Cria uma nova frase de segurança válida de 12 ou 24 palavras em inglês.
-* **Como usar:** Selecione a quantidade de palavras desejada e clique em **"Gerar Frase Mnemônica"**.
-
-### 🔍 Validador de Frases
-* **O que faz:** Verifica se sua frase mnemônica é matematicamente válida segundo o padrão BIP39. Ele valida a ortografia das palavras no dicionário oficial e recalcula o checksum criptográfico.
-* **Como usar:** Cole a frase de 12 a 24 palavras no campo de texto e clique em **"Validar Mnemônico"**. O painel retornará se a frase é válida ou apontará erros de digitação.
-
-### 🧩 Recuperador de Palavra Faltante (Missing Word Solver)
-* **O que faz:** Se você tem uma frase semente onde uma das palavras está borrada, ilegível ou foi anotada incorretamente, o sistema recupera a palavra correta para você.
-* **Como usar:** 
-  1. Digite a frase conhecida mantendo a ordem correta.
-  2. Substitua a palavra perdida pelo caractere `?` (ponto de interrogação). Exemplo:
-     `abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon ?`
-  3. Clique em **"Recuperar Palavra"**.
-  4. O sistema testará todas as 2048 palavras do dicionário BIP39 em paralelo. Devido à validação nativa de checksum ultra rápida, as palavras candidatas corretas serão listadas na tela em menos de 1 segundo.
+Na aba **Ferramentas BIP39**, você pode interagir com frases mnemônicas de forma privada:
+* **Gerador:** Cria novas sementes válidas de 12 ou 24 palavras.
+* **Validador:** Verifica a validade e checksum criptográfico de uma frase.
+* **Recuperador (Missing Word Solver):** Se você esqueceu ou borrou uma das palavras de uma frase anotada, digite a frase no campo inserindo um `?` no lugar da palavra oculta. O sistema testará todas as 2048 palavras do padrão BIP39 em paralelo, indicando a palavra correta em menos de 1 segundo.
 
 ---
 
-## 7. Dicas Práticas para Máxima Efetividade
+## 8. Resolução de Problemas Comuns
 
-* **Varra em mais de uma máquina:** Se você possui mais de um computador rodando o BTCGO, use o **Modo Sequencial** iniciando de porcentagens de range diferentes. Por exemplo:
-  * Computador 1 (Fraco): Começa em `0%`
-  * Computador 2 (Forte): Começa em `10%`
-  * Computador 3 (GPU): Começa em `25%`
-* **Monitore as Chaves Encontradas:** Toda vez que o programa encontra uma chave privada válida correspondente ao puzzle selecionado, a varredura é encerrada automaticamente e os dados (Chave privada Hex, formato WIF, data e carteira correspondente) são salvos de forma persistente no arquivo `chaves_encontradas.txt` na pasta do programa, além de aparecerem instantaneamente no painel sob a seção **"Chaves Encontradas"**.
-* **Como Desligar Corretamente:** Sempre clique no botão 🟥 **Parar Busca** antes de fechar o programa no terminal. Isso garante que o banco de dados BadgerDB feche de maneira íntegra e que o progresso sequencial atual seja gravado de forma limpa no arquivo `lastkeys.json`.
+### 1. Mensagem: `address already in use` ou `bind: address already in use`
+* **Causa:** Outro processo (provavelmente uma instância antiga do btcgo) está utilizando a porta 8080.
+* **Solução (Linux/VPS):**
+  ```bash
+  sudo fuser -k 8080/tcp
+  pkill btcgo
+  ```
+* **Solução (Windows):** Feche a janela de prompt de comando antiga ou finalize o processo `btcgo.exe` através do Gerenciador de Tarefas.
+
+### 2. Painel abre mas a tela fica preta
+* **Causa:** O backend Go não está rodando na porta correta ou parou de funcionar, impedindo a interface web de receber dados de API estruturados.
+* **Solução:** Siga os passos de [Atualização da Aplicação](#3-atualização-da-aplicação-git-pull-e-recompilação) para puxar a versão mais recente que possui tratamento de erro de renderização contra APIs inacessíveis e reinicie o servidor.
+
+### 3. Falha ao acessar pelo IP da VPS
+* **Causa:** A porta 8080 está fechada no firewall do sistema operacional ou no provedor de hospedagem.
+* **Solução:** Libere a porta com `sudo ufw allow 8080/tcp` e certifique-se de liberar a porta 8080 nas regras de segurança de entrada (Security Groups) do painel do seu provedor de VPS (AWS, GCP, Contabo, etc.).
 
 ---
-*Bons estudos e boa sorte na busca! 🍀*
+*Bons estudos e boa sorte na busca pelas chaves do puzzle!* 🍀
