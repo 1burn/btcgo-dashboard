@@ -157,7 +157,9 @@ function App() {
     try {
       const res = await fetch(`${API_BASE}/api/alerts`);
       const data = await res.json();
-      setAlertConfig(data);
+      if (data && typeof data === 'object' && !Array.isArray(data)) {
+        setAlertConfig(data);
+      }
     } catch (err) {
       console.error('Erro ao buscar configs de alerta:', err);
     }
@@ -260,7 +262,11 @@ function App() {
     try {
       const res = await fetch(`${API_BASE}/api/cluster/workers`);
       const data = await res.json();
-      setClusterWorkers(data);
+      if (Array.isArray(data)) {
+        setClusterWorkers(data);
+      } else {
+        setClusterWorkers([]);
+      }
     } catch (err) {
       console.error('Erro ao buscar workers do cluster:', err);
     }
@@ -270,7 +276,9 @@ function App() {
     try {
       const res = await fetch(`${API_BASE}/api/cluster/config`);
       const data = await res.json();
-      setClusterConfig(data);
+      if (data && typeof data === 'object' && !Array.isArray(data)) {
+        setClusterConfig(data);
+      }
     } catch (err) {
       console.error('Erro ao buscar config de cluster:', err);
     }
@@ -297,7 +305,9 @@ function App() {
     try {
       const res = await fetch(`${API_BASE}/api/database/stats`);
       const data = await res.json();
-      setDbStats(data);
+      if (data && typeof data === 'object' && !Array.isArray(data)) {
+        setDbStats(data);
+      }
     } catch (err) {
       console.error('Erro ao carregar status da DB:', err);
     }
@@ -574,15 +584,21 @@ function App() {
       const walletsData = await walletsRes.json();
       const statusData = await statusRes.json();
 
-      setRanges(rangesData);
-      setWallets(walletsData);
-      setStatus(statusData);
+      if (Array.isArray(rangesData)) {
+        setRanges(rangesData);
+      }
+      if (Array.isArray(walletsData)) {
+        setWallets(walletsData);
+      }
+      if (statusData && typeof statusData === 'object' && !Array.isArray(statusData)) {
+        setStatus(statusData);
 
-      // Preencher formulário com dados padrões
-      setFormCpus(statusData.cpus || Math.max(1, Math.floor(statusData.maxCpus / 2)));
-      setFormRange(statusData.rangeNumber || 66);
-      setFormMode(statusData.modo === 31 ? 3 : (statusData.modo || 3));
-      setFormUseGPU(statusData.useGPU || false);
+        // Preencher formulário com dados padrões
+        setFormCpus(statusData.cpus || Math.max(1, Math.floor(statusData.maxCpus / 2)));
+        setFormRange(statusData.rangeNumber || 66);
+        setFormMode(statusData.modo === 31 ? 3 : (statusData.modo || 3));
+        setFormUseGPU(statusData.useGPU || false);
+      }
 
       fetchFoundKeys();
       fetchDbStats();
@@ -599,7 +615,12 @@ function App() {
     try {
       const res = await fetch(`${API_BASE}/api/results`);
       const data = await res.json();
-      setFoundKeys(data);
+      if (Array.isArray(data)) {
+        setFoundKeys(data);
+      } else {
+        console.error('API /api/results não retornou um array:', data);
+        setFoundKeys([]);
+      }
     } catch (err) {
       console.error('Erro ao carregar chaves encontradas:', err);
     }

@@ -342,6 +342,7 @@ func clearResultsHandler(w http.ResponseWriter, r *http.Request) {
 	_ = os.Remove(filePath)
 
 	json.NewEncoder(w).Encode(map[string]interface{}{"success": true})
+}
 
 // Handler para streaming via Server-Sent Events (SSE)
 func streamStatsHandler(w http.ResponseWriter, r *http.Request) {
