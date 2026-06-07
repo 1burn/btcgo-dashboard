@@ -1,0 +1,7 @@
+{
+  "telegramEnabled": true,
+  "telegramToken": "8813850729:AAGPBp8ySKG7F5rqF396tMYwigAY0Y0_4aw",
+  "telegramChatId": "148852394",
+  "discordEnabled": false,
+  "discordWebhookUrl": ""
+}
