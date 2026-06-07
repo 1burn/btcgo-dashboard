@@ -19,7 +19,8 @@ import {
   RefreshCw,
   ChevronLeft,
   ChevronRight,
-  Share2
+  Share2,
+  Trash2
 } from 'lucide-react';
 import { validateMnemonic, generateMnemonic, recoverMissingWord } from './utils/bip39';
 
@@ -601,6 +602,24 @@ function App() {
       setFoundKeys(data);
     } catch (err) {
       console.error('Erro ao carregar chaves encontradas:', err);
+    }
+  };
+
+  const clearFoundKeys = async () => {
+    if (!confirm('Deseja realmente limpar todo o histórico de chaves encontradas? Isso excluirá o arquivo chaves_encontradas.txt.')) {
+      return;
+    }
+    try {
+      const res = await fetch(`${API_BASE}/api/results/clear`, {
+        method: 'POST'
+      });
+      const data = await res.json();
+      if (data.success) {
+        setFoundKeys([]);
+        setLogs(prev => [...prev, '[SISTEMA] Histórico de chaves encontradas limpo com sucesso.'].slice(-50));
+      }
+    } catch (err) {
+      console.error('Erro ao limpar chaves encontradas:', err);
     }
   };
 
@@ -1490,25 +1509,45 @@ function App() {
                   <span className="results-badge">{foundKeys.length} chaves</span>
                 </h2>
                 {foundKeys.length > 0 && (
-                  <a 
-                    href={`${API_BASE}/api/download`} 
-                    download 
-                    className="btn" 
-                    style={{ 
-                      backgroundColor: 'var(--bg-secondary)', 
-                      borderColor: 'var(--border-subtle)', 
-                      color: 'var(--text-primary)',
-                      padding: '8px 16px',
-                      fontSize: '13px',
-                      textDecoration: 'none',
-                      borderRadius: '6px',
-                      display: 'inline-flex',
-                      alignItems: 'center'
-                    }}
-                  >
-                    <Download size={14} style={{ marginRight: '6px' }} />
-                    Baixar TXT
-                  </a>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button
+                      onClick={clearFoundKeys}
+                      className="btn"
+                      style={{
+                        backgroundColor: 'var(--bg-secondary)',
+                        borderColor: 'var(--border-subtle)',
+                        color: 'var(--text-primary)',
+                        padding: '8px 16px',
+                        fontSize: '13px',
+                        borderRadius: '6px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <Trash2 size={14} style={{ marginRight: '6px' }} />
+                      Limpar Resultados
+                    </button>
+                    <a 
+                      href={`${API_BASE}/api/download`} 
+                      download 
+                      className="btn" 
+                      style={{ 
+                        backgroundColor: 'var(--bg-secondary)', 
+                        borderColor: 'var(--border-subtle)', 
+                        color: 'var(--text-primary)',
+                        padding: '8px 16px',
+                        fontSize: '13px',
+                        textDecoration: 'none',
+                        borderRadius: '6px',
+                        display: 'inline-flex',
+                        alignItems: 'center'
+                      }}
+                    >
+                      <Download size={14} style={{ marginRight: '6px' }} />
+                      Baixar TXT
+                    </a>
+                  </div>
                 )}
               </div>
 

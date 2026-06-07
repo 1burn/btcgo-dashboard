@@ -85,6 +85,7 @@ func StartWebServer(version string, port int) {
 	mux.HandleFunc("POST /api/start", startSearchHandler)
 	mux.HandleFunc("POST /api/stop", stopSearchHandler)
 	mux.HandleFunc("GET /api/results", getResultsHandler)
+	mux.HandleFunc("POST /api/results/clear", clearResultsHandler)
 	mux.HandleFunc("GET /api/stream", streamStatsHandler)
 	mux.HandleFunc("GET /api/alerts", getAlertsHandler)
 	mux.HandleFunc("POST /api/alerts", saveAlertsHandler)
@@ -326,6 +327,21 @@ func getResultsHandler(w http.ResponseWriter, r *http.Request) {
 
 	json.NewEncoder(w).Encode(list)
 }
+
+// Handler para limpar a lista de chaves encontradas (apaga o arquivo)
+func clearResultsHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	rootDir, err := utils.GetPath()
+	if err != nil {
+		rootDir = "."
+	}
+	filePath := filepath.Join(rootDir, "chaves_encontradas.txt")
+	
+	// Apagar o arquivo
+	_ = os.Remove(filePath)
+
+	json.NewEncoder(w).Encode(map[string]interface{}{"success": true})
 
 // Handler para streaming via Server-Sent Events (SSE)
 func streamStatsHandler(w http.ResponseWriter, r *http.Request) {
